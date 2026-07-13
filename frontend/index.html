@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthAI - Debt-Free Planner & Side Hustle Matcher</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+    <div class="app-container">
+        <!-- Floating API Key Alert/Modal if not set -->
+        <div id="api-warning-banner" class="warning-banner hidden">
+            <span class="warning-text"><i data-lucide="alert-triangle"></i> <span id="warning-message-content">Gemini API Key is not set in backend! Running in simulated mode.</span></span>
+        </div>
+
+        <!-- Setup Form View -->
+        <div id="setup-view" class="setup-container">
+            <div class="setup-card">
+                <div class="logo-area">
+                    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+                    <h1>WealthAI</h1>
+                    <p class="subtitle">Your AI-Powered Path to Freedom and Savings</p>
+                </div>
+
+                <!-- Form Progress Steps -->
+                <div class="step-progress">
+                    <div class="step active" data-step="1">1. Basics</div>
+                    <div class="step" data-step="2">2. Expenses</div>
+                    <div class="step" data-step="3">3. Debts</div>
+                    <div class="step" data-step="4">4. Career & Skills</div>
+                </div>
+
+                <form id="financial-form">
+                    <!-- Step 1: Basics -->
+                    <div class="form-step-content active" id="step-1-content">
+                        <h3>Tell us about your goals</h3>
+                        <div class="form-group">
+                            <label for="income"><i data-lucide="dollar-sign"></i> Monthly Take-Home Income</label>
+                            <input type="number" id="income" placeholder="e.g. 4000" min="0" required value="4000">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="location"><i data-lucide="map-pin"></i> Your Location (City/State)</label>
+                                <input type="text" id="location" placeholder="e.g. Boston, MA" required value="Boston, MA">
+                            </div>
+                            <div class="form-group">
+                                <label for="target_months"><i data-lucide="calendar"></i> Debt-Free Target Timeframe</label>
+                                <select id="target_months">
+                                    <option value="6">6 Months</option>
+                                    <option value="12" selected>12 Months</option>
+                                    <option value="18">18 Months</option>
+                                    <option value="24">24 Months</option>
+                                    <option value="36">36 Months</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="dream-goal-section">
+                            <h4><i data-lucide="gift"></i> What is your dream savings goal?</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dream_name">Goal Name</label>
+                                    <input type="text" id="dream_name" placeholder="e.g. Vacation to Japan, House Downpayment" value="Japan Vacation">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dream_target">Target Amount ($)</label>
+                                    <input type="number" id="dream_target" placeholder="e.g. 5000" min="0" value="3000">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="button-row">
+                            <button type="button" class="btn btn-primary next-step">Next: Expenses <i data-lucide="arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Expenses -->
+                    <div class="form-step-content" id="step-2-content">
+                        <h3>Monthly Budget Breakdown</h3>
+                        <p class="section-desc">Enter your essential monthly living costs (exclude debt payments for now).</p>
+                        
+                        <div class="expense-inputs-grid">
+                            <div class="form-group">
+                                <label for="exp_rent"><i data-lucide="home"></i> Rent / Mortgage</label>
+                                <input type="number" id="exp_rent" class="expense-val" data-category="Housing" placeholder="1200" value="1200">
+                            </div>
+                            <div class="form-group">
+                                <label for="exp_food"><i data-lucide="shopping-bag"></i> Food & Groceries</label>
+                                <input type="number" id="exp_food" class="expense-val" data-category="Food" placeholder="400" value="400">
+                            </div>
+                            <div class="form-group">
+                                <label for="exp_utilities"><i data-lucide="zap"></i> Utilities & Bills</label>
+                                <input type="number" id="exp_utilities" class="expense-val" data-category="Utilities" placeholder="200" value="200">
+                            </div>
+                            <div class="form-group">
+                                <label for="exp_transport"><i data-lucide="car"></i> Transport / Gas</label>
+                                <input type="number" id="exp_transport" class="expense-val" data-category="Transport" placeholder="200" value="200">
+                            </div>
+                            <div class="form-group">
+                                <label for="exp_leisure"><i data-lucide="ticket"></i> Entertainment & Leisure</label>
+                                <input type="number" id="exp_leisure" class="expense-val" data-category="Entertainment" placeholder="150" value="150">
+                            </div>
+                            <div class="form-group">
+                                <label for="exp_subs"><i data-lucide="tv"></i> Subscriptions & Others</label>
+                                <input type="number" id="exp_subs" class="expense-val" data-category="Subscriptions" placeholder="50" value="50">
+                            </div>
+                        </div>
+                        
+                        <div class="button-row">
+                            <button type="button" class="btn btn-secondary prev-step"><i data-lucide="arrow-left"></i> Back</button>
+                            <button type="button" class="btn btn-primary next-step">Next: Debts <i data-lucide="arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Debts -->
+                    <div class="form-step-content" id="step-3-content">
+                        <h3>Current Debts</h3>
+                        <p class="section-desc">Add credit cards, loans, or line of credits you wish to clear.</p>
+
+                        <div id="debts-list-container" class="debts-list">
+                            <!-- Dynamic Debts Appear Here -->
+                        </div>
+
+                        <button type="button" id="add-debt-btn" class="btn btn-outline btn-sm"><i data-lucide="plus"></i> Add a Debt</button>
+
+                        <div class="payoff-strategy-select">
+                            <label for="payoff_method">Preferred Repayment Strategy</label>
+                            <select id="payoff_method">
+                                <option value="avalanche" selected>Debt Avalanche (Highest Interest Rate First - Saves Most Money)</option>
+                                <option value="snowball">Debt Snowball (Smallest Balance First - Quickest Psychological Wins)</option>
+                            </select>
+                        </div>
+
+                        <div class="button-row">
+                            <button type="button" class="btn btn-secondary prev-step"><i data-lucide="arrow-left"></i> Back</button>
+                            <button type="button" class="btn btn-primary next-step">Next: Skills & Experience <i data-lucide="arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Skills & Experience -->
+                    <div class="form-step-content" id="step-4-content">
+                        <h3>Side Hustle & Career Alignment</h3>
+                        <p class="section-desc">Our AI uses this information to match you with high-paying side jobs and recommend career paths.</p>
+
+                        <div class="form-group">
+                            <label for="skills"><i data-lucide="award"></i> Key Skills & Assets (comma separated)</label>
+                            <input type="text" id="skills" placeholder="e.g. Writing, Graphic Design, Social Media, Coding, Tutoring" value="Writing, Social Media Management, Customer Service">
+                        </div>
+                        <div class="form-group">
+                            <label for="experience"><i data-lucide="briefcase"></i> Current Job / Prior Experience</label>
+                            <input type="text" id="experience" placeholder="e.g. Retail Sales Associate, Marketing Intern, Student" value="Administrative Assistant">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="available_hours"><i data-lucide="clock"></i> Side Hustle Hours Available (Per Week)</label>
+                                <input type="number" id="available_hours" placeholder="e.g. 10" min="1" max="40" value="10">
+                            </div>
+                        </div>
+
+                        <div class="button-row">
+                            <button type="button" class="btn btn-secondary prev-step"><i data-lucide="arrow-left"></i> Back</button>
+                            <button type="submit" id="submit-form-btn" class="btn btn-success"><i data-lucide="sparkles"></i> Generate AI Plan</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard View (Hidden initially) -->
+        <div id="dashboard-view" class="dashboard-container hidden">
+            <!-- Top Navigation bar -->
+            <header class="dashboard-header">
+                <div class="brand">
+                    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+                    <h2>WealthAI Dashboard</h2>
+                </div>
+                <div class="header-actions">
+                    <span class="user-location-badge"><i data-lucide="map-pin"></i> <span id="badge-location">Boston, MA</span></span>
+                    <button id="edit-profile-btn" class="btn btn-outline btn-sm"><i data-lucide="edit-3"></i> Edit Details</button>
+                </div>
+            </header>
+
+            <!-- Main grid layout -->
+            <main class="dashboard-grid">
+                
+                <!-- Summary Stats (Top Bar row) -->
+                <section class="stat-summary-row card-span-full">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Outstanding Debt</span>
+                        <h2 id="stat-total-debt" class="stat-val text-red">$0.00</h2>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Monthly Available Surplus</span>
+                        <h2 id="stat-net-surplus" class="stat-val text-green">$0.00</h2>
+                    </div>
+                    <div class="stat-card highlight-card">
+                        <span class="stat-label">Debt-Free Projection</span>
+                        <h2 id="stat-payoff-time" class="stat-val text-teal">0 Months</h2>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Goal Target ("<span id="badge-goal-name">Dream</span>")</span>
+                        <h2 id="stat-dream-target" class="stat-val text-blue">$0.00</h2>
+                    </div>
+                </section>
+
+                <!-- Core Financial Overview -->
+                <section class="dashboard-card card-half">
+                    <div class="card-header">
+                        <h3><i data-lucide="pie-chart"></i> Cash Flow & Budget Analysis</h3>
+                    </div>
+                    <div class="card-body budget-analysis-body">
+                        <div class="budget-chart-container">
+                            <div id="budget-chart"></div>
+                        </div>
+                        <div class="budget-legend">
+                            <div class="budget-row"><span class="bullet income-bullet"></span><span>Monthly Income:</span><strong id="legend-income">$0.00</strong></div>
+                            <div class="budget-row"><span class="bullet expenses-bullet"></span><span>Living Expenses:</span><strong id="legend-expenses">$0.00</strong></div>
+                            <div class="budget-row"><span class="bullet debt-bullet"></span><span>Min Debt Payments:</span><strong id="legend-debt-min">$0.00</strong></div>
+                            <div class="budget-row"><span class="bullet surplus-bullet"></span><span>Actual Extra Cash:</span><strong id="legend-surplus" class="text-green">$0.00</strong></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Debt Payoff Tracker -->
+                <section class="dashboard-card card-half">
+                    <div class="card-header">
+                        <h3><i data-lucide="line-chart"></i> Debt Repayment Payoff Timeline</h3>
+                        <span class="badge" id="strategy-badge">AVALANCH</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="debt-payoff-chart"></div>
+                        <div class="action-alert" id="debt-action-alert">
+                            <i data-lucide="alert-circle" class="text-orange"></i>
+                            <div>
+                                <h4 id="debt-alert-title">Target Goal Check</h4>
+                                <p id="debt-alert-desc">Analyze timeline</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Side Hustle Recommendations -->
+                <section class="dashboard-card card-two-thirds">
+                    <div class="card-header">
+                        <h3><i data-lucide="briefcase"></i> AI-Matched Side Hustles</h3>
+                        <span class="header-desc">Hustles matched specifically to your skills and available hours (<span id="badge-avail-hours">0</span>h/wk)</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="side-hustle-grid" id="hustle-container">
+                            <!-- Side Hustle Cards Inserted Here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Savings Goal Tracker -->
+                <section class="dashboard-card card-third">
+                    <div class="card-header">
+                        <h3><i data-lucide="target"></i> Dream Goal: <span id="dream-goal-title">Japan Trip</span></h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress-ring-section">
+                            <div class="goal-progress-bar-container">
+                                <div class="goal-progress-bar-fill" id="goal-progress-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="goal-progress-labels">
+                                <span class="percent-label" id="goal-progress-pct">0% Saved</span>
+                                <span class="time-label" id="goal-eta-label">ETA: 0 Months</span>
+                            </div>
+                        </div>
+                        <div class="stat-rows-group">
+                            <div class="stat-row"><span>Goal Target:</span><span class="weight-600" id="goal-target-amount">$0.00</span></div>
+                            <div class="stat-row"><span>Projected Savings at Target Date:</span><span class="weight-600 text-teal" id="goal-projected-savings">$0.00</span></div>
+                        </div>
+                        
+                        <div class="saving-tips-container">
+                            <h4><i data-lucide="lightbulb" class="text-yellow"></i> AI Saving Tips</h4>
+                            <ul id="saving-tips-list" class="saving-tips-list">
+                                <!-- Saving Tips Inserted Here -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Career Growth Ladder -->
+                <section class="dashboard-card card-span-full">
+                    <div class="card-header">
+                        <h3><i data-lucide="award"></i> Career Ladder & Upward Mobility</h3>
+                        <span class="header-desc">Roles with higher paying potential matching your experience: <strong id="experience-track-label">Experience</strong></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="career-paths-grid" id="career-container">
+                            <!-- Career cards dynamically loaded -->
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- Floating Chat Icon & Panel -->
+        <div class="chat-wrapper">
+            <button id="chat-toggle-btn" class="chat-toggle-btn" title="Chat with AI Financial Coach">
+                <i data-lucide="message-square"></i>
+                <span class="chat-badge hidden">1</span>
+            </button>
+            <div id="chat-panel" class="chat-panel hidden">
+                <div class="chat-header">
+                    <div class="coach-avatar"><i data-lucide="sparkles"></i></div>
+                    <div>
+                        <h4>AI Financial Advisor</h4>
+                        <span class="status">Online & Ready to Help</span>
+                    </div>
+                    <button id="chat-close-btn" class="btn-close"><i data-lucide="x"></i></button>
+                </div>
+                <div id="chat-messages" class="chat-messages">
+                    <div class="message assistant">
+                        Hello! I'm your WealthAI advisor. Ask me anything about how to optimize your debt payoff strategy, get started on your matched side hustles, or squeeze more savings from your monthly expenses!
+                    </div>
+                </div>
+                <form id="chat-input-form" class="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="Ask a financial question..." required>
+                    <button type="submit" class="btn-send"><i data-lucide="send"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Application -->
+    <script src="app.js"></script>
+</body>
+</html>
